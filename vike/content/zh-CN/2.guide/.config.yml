@@ -1,2 +1,5 @@
 navigation:
   label: 指南
+header:
+  enable: true
+redirect: routing

@@ -31,8 +31,15 @@ export type ContentNavigationConfig = {
   [key: string]: unknown
 }
 
+export type ContentHeaderConfig = {
+	enable?: boolean
+	label?: string
+	[key: string]: unknown
+}
+
 export type ContentDirectoryConfig = {
 	navigation?: ContentNavigationConfig
+	header?: ContentHeaderConfig
 	redirect?: string
 }
 
@@ -44,6 +51,7 @@ export type ContentNavigationItem = {
 	page?: false
 	config?: ContentDirectoryConfig
 	navigation?: ContentNavigationConfig
+	header?: ContentHeaderConfig
 	[key: string]: unknown
 }
 

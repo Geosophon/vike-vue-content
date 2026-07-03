@@ -4,6 +4,7 @@ import type { ComarkTree } from 'comark'
 import type {
   ContentDirectoryConfig,
   ContentEntry,
+  ContentHeaderConfig,
   ContentNavigationConfig,
 } from '@vike-vue-content/shared/types'
 import { parse as parseYaml } from 'yaml'
@@ -150,6 +151,7 @@ function normalizeDirectoryConfig(
   routePath: string,
 ): ContentDirectoryConfig | null {
   const navigation = normalizeNavigationConfig(value.navigation, routePath, CONTENT_DIRECTORY_CONFIG_FILE)
+  const header = normalizeHeaderConfig(value.header, routePath, CONTENT_DIRECTORY_CONFIG_FILE)
   const redirect = asString(value.redirect)
 
   if (value.redirect !== undefined && redirect === undefined) {
@@ -158,12 +160,13 @@ function normalizeDirectoryConfig(
     )
   }
 
-  if (navigation === undefined && redirect === undefined) {
+  if (navigation === undefined && header === undefined && redirect === undefined) {
     return null
   }
 
   return {
     navigation,
+    header,
     redirect,
   }
 }
@@ -241,6 +244,45 @@ function normalizePageNavigation(
   }
 
   return normalizeNavigationConfig(value, routePath, 'markdown frontmatter')
+}
+
+function normalizeHeaderConfig(
+  value: unknown,
+  routePath: string,
+  source: string,
+): ContentHeaderConfig | undefined {
+  if (value === undefined) {
+    return undefined
+  }
+
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error(`Invalid ${source} at ${routePath}: header should be an object`)
+  }
+
+  const config = value as Record<string, unknown>
+  const enable = config.enable
+  const label = asString(config.label)
+  const extras = Object.fromEntries(
+    Object.entries(config).filter(([key]) => !['enable', 'label'].includes(key)),
+  )
+
+  if (enable !== undefined && typeof enable !== 'boolean') {
+    throw new Error(`Invalid ${source} at ${routePath}: header.enable should be a boolean`)
+  }
+
+  if (config.label !== undefined && label === undefined) {
+    throw new Error(`Invalid ${source} at ${routePath}: header.label should be a string`)
+  }
+
+  if (enable === undefined && label === undefined && Object.keys(extras).length === 0) {
+    return undefined
+  }
+
+  return {
+    ...extras,
+    enable,
+    label,
+  }
 }
 
 function getCollectionFromRoutePath(routePath: string): string {

@@ -19,12 +19,20 @@ export type ResolvedDocsPageOptions = {
 	searchIndex: boolean
 }
 
+export type DocsHeaderNavItem = {
+	title: string
+	path: string
+	matchPath: string
+	children?: DocsHeaderNavItem[]
+}
+
 export type DocsPageData = {
 	docsBase: string
 	demosDir: string
 	title: string
 	page: ContentEntry | null
 	navigation: ContentNavigationItem[]
+	headerNav: DocsHeaderNavItem[]
 	prev: ContentNavigationItem | null
 	next: ContentNavigationItem | null
 	requestedPath: string

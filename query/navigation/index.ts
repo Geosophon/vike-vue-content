@@ -1,6 +1,7 @@
 import type {
   ContentDirectoryConfig,
   ContentEntry,
+  ContentHeaderConfig,
   ContentNavigationConfig,
   ContentNavigationItem,
   NavigationQueryBuilder,
@@ -126,6 +127,10 @@ function applyDirectoryConfig(
     applyNavigationMetadata(item, config.navigation)
   }
 
+  if (config.header) {
+    applyHeaderMetadata(item, config.header)
+  }
+
   item.config = config
 }
 
@@ -151,5 +156,15 @@ function applyNavigationMetadata(
   item.navigation = {
     ...(item.navigation ?? {}),
     ...navigation,
+  }
+}
+
+function applyHeaderMetadata(
+  item: ContentNavigationItem,
+  header: ContentHeaderConfig,
+): void {
+  item.header = {
+    ...(item.header ?? {}),
+    ...header,
   }
 }

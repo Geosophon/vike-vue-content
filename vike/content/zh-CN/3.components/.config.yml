@@ -1,2 +1,5 @@
 navigation:
   label: 组件
+header:
+  enable: true
+redirect: code-group

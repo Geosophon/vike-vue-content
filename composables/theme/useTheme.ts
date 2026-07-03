@@ -1,18 +1,14 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { createSharedComposable, useLocalStorage } from '@vueuse/core'
+import { usePageContext } from 'vike-vue/usePageContext'
 import {
   colorModes,
-  defaultTheme,
   defineTheme,
   themeToVars
 } from '@vike-vue-content/theme'
 import { exportThemeCss, exportVikeThemeConfig as stringifyVikeThemeConfig } from '@vike-vue-content/theme'
 import type { Appearance, ThemeState } from '@vike-vue-content/theme'
-import { getDefaultThemeState } from './defaultState'
-
-function cloneDefaultState(): ThemeState {
-  return getDefaultThemeState()
-}
+import { getDefaultThemeState, resolveDefaultThemeState, type VikeThemeConfig } from './defaultState'
 
 function normalizeState(value: any): ThemeState {
   if (value?.theme) {
@@ -22,7 +18,7 @@ function normalizeState(value: any): ThemeState {
     }
   }
 
-  return cloneDefaultState()
+  return getDefaultThemeState()
 }
 
 function fontCss(font: string): string {
@@ -32,6 +28,18 @@ function fontCss(font: string): string {
 function fontName(font: string): string {
   const first = font.split(',')[0]?.trim() || 'Inter'
   return first.replace(/^['"]|['"]$/g, '')
+}
+
+function cloneThemeState(value: ThemeState): ThemeState {
+  return normalizeState(value)
+}
+
+function getThemePrimary(theme: ThemeState['theme']): string {
+  return theme.light.primarySource || theme.light.primary || 'blue'
+}
+
+function getThemeNeutral(theme: ThemeState['theme']): string {
+  return theme.light.neutral || 'slate'
 }
 
 function withPrimary(tokens: Record<string, string>, color: string): Record<string, string> {
@@ -66,7 +74,16 @@ function withNeutral(tokens: Record<string, string>, color: string): Record<stri
 }
 
 function _useTheme() {
-  const state = useLocalStorage<ThemeState>('vvc-theme', cloneDefaultState())
+  let pageContext: { config?: VikeThemeConfig } | undefined
+
+  try {
+    pageContext = usePageContext() as { config?: VikeThemeConfig }
+  } catch {
+    pageContext = undefined
+  }
+
+  const defaultState = computed(() => resolveDefaultThemeState(pageContext?.config))
+  const state = useLocalStorage<ThemeState>('vvc-theme', cloneThemeState(defaultState.value))
   const isDark = ref(false)
 
   state.value = normalizeState(state.value)
@@ -133,12 +150,21 @@ function _useTheme() {
   const modes = colorModes
 
   const hasCSSChanges = computed(() => {
-    return state.value.theme.radius !== defaultTheme.radius
-      || state.value.theme.fonts.sans !== defaultTheme.fonts.sans
+    const defaults = defaultState.value.theme
+
+    return state.value.theme.radius !== defaults.radius
+      || state.value.theme.fonts.sans !== defaults.fonts.sans
   })
 
   const hasConfigChanges = computed(() => {
-    return primary.value !== 'blue' || neutral.value !== 'slate'
+    const defaults = defaultState.value.theme
+
+    return primary.value !== getThemePrimary(defaults)
+      || neutral.value !== getThemeNeutral(defaults)
+  })
+
+  const hasAppearanceChanges = computed(() => {
+    return state.value.appearance !== defaultState.value.appearance
   })
 
   function applyColorMode() {
@@ -202,7 +228,7 @@ function _useTheme() {
   }
 
   function resetTheme() {
-    state.value = cloneDefaultState()
+    state.value = cloneThemeState(defaultState.value)
   }
 
   function exportCSS(): string {
@@ -229,6 +255,7 @@ function _useTheme() {
     modes,
     hasCSSChanges,
     hasConfigChanges,
+    hasAppearanceChanges,
     toggleDarkMode,
     resetTheme,
     exportCSS,

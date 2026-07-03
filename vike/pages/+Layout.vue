@@ -5,10 +5,13 @@
     <div class="layout">
       <header class="layout-header">
         <div class="layout-header-inner">
-          <a href="/" class="layout-header-brand">
-            <img src="../assets/logo.svg" alt="logo" class="layout-header-logo" />
-            <span class="layout-header-title">vike-vue-content</span>
-          </a>
+          <div class="layout-header-main">
+            <a href="/" class="layout-header-brand">
+              <img src="../assets/logo.svg" alt="logo" class="layout-header-logo" />
+              <span class="layout-header-title">vike-vue-content</span>
+            </a>
+            <LayoutNav :items="headerNav" :current-path="headerCurrentPath" />
+          </div>
           <div class="layout-header-actions">
 
             <LanguageSwitcher />
@@ -80,23 +83,43 @@
 
 <script lang="ts" setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { usePageContext } from 'vike-vue/usePageContext'
 import 'element-plus/dist/index.css';
 import 'vike-vue-content/index.css';
 import '../styles/reset.css';
 import { ConfigProvider } from 'vike-vue-content/components/config-provider';
+import { LayoutNav } from 'vike-vue-content/components/layout-nav';
 import { ThemeToggle } from 'vike-vue-content/components/theme-toggle';
 import { ThemeSettings } from 'vike-vue-content/components/theme-settings';
 import { useTheme } from 'vike-vue-content/composables/theme';
+import type { DocsHeaderNavItem } from 'vike-vue-content/shared/types'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
 import { type DefineLocaleMessage } from 'vue-i18n'
 import { useI18n } from 'vue-i18n'
 import { type Locale, localeMap } from '../api/locale'
 
 const { locale } = useI18n<DefineLocaleMessage, Locale>()
-
+const pageContext = usePageContext()
 
 const currentContentLocale = computed(() => {
   return localeMap[locale.value].contentLocale
+})
+
+const headerCurrentPath = computed(() => {
+  const pathname = pageContext.urlPathname
+  const base = (pageContext as { _baseServer?: string })._baseServer ?? '/'
+
+  if (base === '/' || !pathname.startsWith(base)) {
+    return pathname
+  }
+
+  const trimmed = pathname.slice(base.length)
+  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
+})
+
+const headerNav = computed<DocsHeaderNavItem[]>(() => {
+  const data = pageContext.data as { headerNav?: DocsHeaderNavItem[] } | undefined
+  return data?.headerNav ?? []
 })
 
 // 初始化主题
@@ -153,6 +176,14 @@ onUnmounted(() => {
   overflow-x: clip;
 }
 
+.layout-header-main {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-width: 0;
+  flex: 1;
+}
+
 .layout-header-brand {
   display: flex;
   align-items: center;
@@ -192,6 +223,7 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
 }
 
 .theme-picker-wrapper {

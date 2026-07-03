@@ -1,6 +1,6 @@
 {
   "name": "vike-vue-content",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Content rendering framework for Vike and Vue documentation sites",
   "author": "EralChen",
   "license": "MIT",
@@ -95,6 +95,11 @@
       "default": "./components/hello-world/index.es.js",
       "import": "./components/hello-world/index.es.js",
       "types": "./components/hello-world/index.d.ts"
+    },
+    "./components/layout-nav": {
+      "default": "./components/layout-nav/index.es.js",
+      "import": "./components/layout-nav/index.es.js",
+      "types": "./components/layout-nav/index.d.ts"
     },
     "./components/link": {
       "default": "./components/link/index.es.js",
