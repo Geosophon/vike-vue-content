@@ -1,2 +1,5 @@
 navigation:
   label: Guide
+header:
+  enable: true
+redirect: routing

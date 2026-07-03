@@ -7,7 +7,7 @@ import {
 } from '@vike-vue-content/theme'
 import type { Appearance, ThemeState, ThemesConfigValue } from '@vike-vue-content/theme'
 
-interface VikeThemeConfig {
+export interface VikeThemeConfig {
   theme?: string
   themes?: ThemesConfigValue[]
   appearance?: Appearance
@@ -20,15 +20,25 @@ function fallbackDefaultState(): ThemeState {
   }
 }
 
-export function getDefaultThemeState(): ThemeState {
+export function resolveDefaultThemeState(config?: VikeThemeConfig | null): ThemeState {
+  if (!config) {
+    return fallbackDefaultState()
+  }
+
+  return {
+    theme: resolveThemeConfig(config.theme, config.themes),
+    appearance: config.appearance || defaultAppearance
+  }
+}
+
+export function getDefaultThemeState(config?: VikeThemeConfig | null): ThemeState {
+  if (config) {
+    return resolveDefaultThemeState(config)
+  }
+
   try {
     const pageContext = usePageContext()
-    const config = (pageContext?.config || {}) as VikeThemeConfig
-
-    return {
-      theme: resolveThemeConfig(config.theme, config.themes),
-      appearance: config.appearance || defaultAppearance
-    }
+    return resolveDefaultThemeState((pageContext?.config || {}) as VikeThemeConfig)
   } catch {
     return fallbackDefaultState()
   }

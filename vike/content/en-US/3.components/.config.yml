@@ -1,2 +1,5 @@
 navigation:
   label: Components
+header:
+  enable: true
+redirect: code-group

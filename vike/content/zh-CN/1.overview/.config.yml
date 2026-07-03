@@ -1,2 +1,5 @@
 navigation:
   label: 概览
+header:
+  enable: true
+redirect: introduction

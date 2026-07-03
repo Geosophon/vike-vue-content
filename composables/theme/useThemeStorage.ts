@@ -1,11 +1,8 @@
 import { useLocalStorage } from '@vueuse/core'
+import { usePageContext } from 'vike-vue/usePageContext'
 import { defineTheme } from '@vike-vue-content/theme'
 import type { Appearance, ThemeState } from '@vike-vue-content/theme'
-import { getDefaultThemeState } from './defaultState'
-
-function defaultState(): ThemeState {
-  return getDefaultThemeState()
-}
+import { getDefaultThemeState, resolveDefaultThemeState, type VikeThemeConfig } from './defaultState'
 
 function normalizeState(value: any): ThemeState {
   if (value?.theme) {
@@ -15,7 +12,11 @@ function normalizeState(value: any): ThemeState {
     }
   }
 
-  return defaultState()
+  return getDefaultThemeState()
+}
+
+function cloneThemeState(value: ThemeState): ThemeState {
+  return normalizeState(value)
 }
 
 function fontCss(font: string): string {
@@ -54,7 +55,16 @@ function withNeutral(tokens: Record<string, string>, color: string): Record<stri
 }
 
 export function useThemeStorage() {
-  const state = useLocalStorage<any>('vvc-theme', defaultState())
+  let pageContext: { config?: VikeThemeConfig } | undefined
+
+  try {
+    pageContext = usePageContext() as { config?: VikeThemeConfig }
+  } catch {
+    pageContext = undefined
+  }
+
+  const resolveDefaultState = () => resolveDefaultThemeState(pageContext?.config)
+  const state = useLocalStorage<any>('vvc-theme', cloneThemeState(resolveDefaultState()))
   state.value = normalizeState(state.value)
 
   function updateTheme(updates: Partial<ThemeState>) {
@@ -66,7 +76,7 @@ export function useThemeStorage() {
   }
 
   function resetTheme() {
-    state.value = defaultState()
+    state.value = cloneThemeState(resolveDefaultState())
   }
 
   function setPrimaryColor(color: string) {

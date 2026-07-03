@@ -110,7 +110,7 @@
     </fieldset>
 
     <!-- Export 导出 -->
-    <fieldset v-if="hasCSSChanges || hasConfigChanges" class="vvc-theme-picker-fieldset">
+    <fieldset v-if="hasCSSChanges || hasConfigChanges || hasAppearanceChanges" class="vvc-theme-picker-fieldset">
       <legend class="vvc-theme-picker-legend">Export</legend>
       <div class="vvc-theme-picker-export">
         <button
@@ -159,6 +159,7 @@ const {
   mode,
   hasCSSChanges,
   hasConfigChanges,
+  hasAppearanceChanges,
   exportCSS,
   exportVikeThemeConfig,
   resetTheme

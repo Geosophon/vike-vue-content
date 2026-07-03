@@ -47,7 +47,8 @@ export function collectDocsRedirects(options: ResolvedDocsPageOptions): Record<s
 				const routePath = toDirectoryRoutePath(contentRoot, directoryPath)
 				const redirectValue = readDirectoryRedirect(itemPath, routePath)
 				if (redirectValue && belongsToCollection(routePath, options.collection)) {
-					assignRedirect(redirects, fromCollectionPath(routePath, options), redirectValue, options.base)
+					const publicPath = fromCollectionPath(routePath, options)
+					assignRedirect(redirects, publicPath, redirectValue, options.base, publicPath)
 				}
 				continue
 			}
@@ -56,7 +57,12 @@ export function collectDocsRedirects(options: ResolvedDocsPageOptions): Record<s
 				const routePath = toMarkdownRoutePath(contentRoot, itemPath)
 				const redirectValue = readMarkdownRedirect(itemPath, routePath)
 				if (redirectValue && belongsToCollection(routePath, options.collection)) {
-					assignRedirect(redirects, fromCollectionPath(routePath, options), redirectValue, options.base)
+					const publicPath = fromCollectionPath(routePath, options)
+					const relativeBasePath = fromCollectionPath(
+						toMarkdownRedirectBaseRoutePath(contentRoot, itemPath),
+						options,
+					)
+					assignRedirect(redirects, publicPath, redirectValue, options.base, relativeBasePath)
 				}
 			}
 		}
@@ -190,8 +196,9 @@ function assignRedirect(
 	sourcePath: string,
 	targetValue: string,
 	docsBase: string,
+	relativeBasePath: string,
 ): void {
-	const targetPath = resolveRedirectTarget(targetValue, docsBase)
+	const targetPath = resolveRedirectTarget(targetValue, docsBase, relativeBasePath)
 	if (sourcePath === targetPath) {
 		return
 	}
@@ -217,9 +224,17 @@ function mergeRedirect(
 	redirects[sourcePath] = targetPath
 }
 
-function resolveRedirectTarget(value: string, docsBase: string): string {
+function resolveRedirectTarget(
+	value: string,
+	docsBase: string,
+	relativeBasePath: string,
+): string {
 	if (/^[a-zA-Z][a-zA-Z\d+.-]*:/.test(value)) {
 		return value
+	}
+
+	if (!value.startsWith('/')) {
+		return normalizeRoutePath(path.posix.resolve(relativeBasePath, value))
 	}
 
 	const normalized = normalizeRoutePath(value)
@@ -249,6 +264,18 @@ function toMarkdownRoutePath(contentRoot: string, filePath: string): string {
 	const relativePath = toPosix(path.relative(contentRoot, filePath))
 	const stem = stripOrderingPath(relativePath.replace(/\.md$/i, ''))
 	return normalizeRoutePath('/' + stem.replace(/\/index$/i, ''))
+}
+
+function toMarkdownRedirectBaseRoutePath(contentRoot: string, filePath: string): string {
+	const relativePath = toPosix(path.relative(contentRoot, filePath))
+	const stem = stripOrderingPath(relativePath.replace(/\.md$/i, ''))
+	if (/\/index$/i.test(stem) || /^index$/i.test(stem)) {
+		return normalizeRoutePath('/' + stem.replace(/\/index$/i, ''))
+	}
+
+	const segments = stem.split('/').filter(Boolean)
+	segments.pop()
+	return normalizeRoutePath('/' + segments.join('/'))
 }
 
 function toPosix(value: string): string {

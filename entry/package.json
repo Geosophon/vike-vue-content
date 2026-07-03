@@ -96,6 +96,11 @@
       "import": "./components/hello-world/index.es.js",
       "types": "./components/hello-world/index.d.ts"
     },
+    "./components/layout-nav": {
+      "default": "./components/layout-nav/index.es.js",
+      "import": "./components/layout-nav/index.es.js",
+      "types": "./components/layout-nav/index.d.ts"
+    },
     "./components/link": {
       "default": "./components/link/index.es.js",
       "import": "./components/link/index.es.js",
