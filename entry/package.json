@@ -1,6 +1,6 @@
 {
   "name": "vike-vue-content",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Content rendering framework for Vike and Vue documentation sites",
   "author": "EralChen",
   "license": "MIT",

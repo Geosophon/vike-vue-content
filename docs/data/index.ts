@@ -141,6 +141,10 @@ function findDeepestSidebarBranch(
 			continue
 		}
 
+		if (child.page === false && child.header?.enable !== true) {
+			return null
+		}
+
 		const descendant = findDeepestSidebarBranch(child, requestedPath)
 		return descendant ?? (child.children?.length ? child : null)
 	}

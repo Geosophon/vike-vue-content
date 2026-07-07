@@ -21,8 +21,8 @@ Internally it:
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `LayoutNavItem[]` | `[]` | Header navigation items, with optional nested `children`. |
-| `currentPath` | `string` | `''` | Current path used to highlight the active item. |
+| `items` | `LayoutNavItem[]` | auto from `pageContext.data.headerNav` | Header navigation items, with optional nested `children`. |
+| `currentPath` | `string` | auto from `pageContext.urlPathname` (base-stripped) | Current path used to highlight the active item. |
 
 `LayoutNavItem` has this shape:
 
@@ -37,39 +37,19 @@ type LayoutNavItem = {
 
 ## Usage
 
-The most common source is `pageContext.data.headerNav`, injected by the docs data loader:
+The simplest case — `LayoutNav` reads `headerNav` and derives `currentPath` internally:
 
 ```vue
-<script setup lang="ts">
-import { computed } from 'vue'
-import { usePageContext } from 'vike-vue/usePageContext'
+<script setup>
 import { LayoutNav } from 'vike-vue-content/components/layout-nav'
-import type { DocsHeaderNavItem } from 'vike-vue-content/shared/types'
-
-const pageContext = usePageContext()
-
-const headerNav = computed<DocsHeaderNavItem[]>(() => {
-  const data = pageContext.data as { headerNav?: DocsHeaderNavItem[] } | undefined
-  return data?.headerNav ?? []
-})
-
-const currentPath = computed(() => {
-  const pathname = pageContext.urlPathname
-  const base = (pageContext as { _baseServer?: string })._baseServer ?? '/'
-
-  if (base === '/' || !pathname.startsWith(base)) {
-    return pathname
-  }
-
-  const trimmed = pathname.slice(base.length)
-  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
-})
 </script>
 
 <template>
-  <LayoutNav :items="headerNav" :current-path="currentPath" />
+  <LayoutNav />
 </template>
 ```
+
+Pass `items` or `current-path` explicitly only when you need to override the defaults (e.g. a filtered nav or a custom path-matching strategy).
 
 ## When to use it
 
@@ -82,6 +62,6 @@ const currentPath = computed(() => {
 - renders nothing when there are no items
 - recursively renders nested children via `children`
 - automatically closes the mobile drawer after navigation
-- if your site is deployed under a non-root base, prefer passing `currentPath` without that base prefix
+- automatically strips the site base prefix from the current path for active-state matching
 
 If you want a fully custom header UI, you can consume the same `pageContext.data.headerNav` data described in [Directory Config & Redirects](/en-US/guide/content-config).
