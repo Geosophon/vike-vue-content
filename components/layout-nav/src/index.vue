@@ -1,16 +1,16 @@
 <template>
-	<nav v-if="items.length" class="vvc-layout-nav" aria-label="Primary">
+	<nav v-if="resolvedItems.length" class="vvc-layout-nav" aria-label="Primary">
 		<ul class="vvc-layout-nav-root">
 			<LayoutNavNode
-				v-for="item in items"
+				v-for="item in resolvedItems"
 				:key="item.matchPath ?? item.path"
 				:item="item"
-				:current-path="currentPath"
+				:current-path="resolvedCurrentPath"
 			/>
 		</ul>
 	</nav>
 
-	<div v-if="items.length" class="vvc-layout-nav-mobile">
+	<div v-if="resolvedItems.length" class="vvc-layout-nav-mobile">
 		<button
 			type="button"
 			class="vvc-layout-nav-mobile-trigger"
@@ -41,10 +41,10 @@
 			<nav class="vvc-layout-nav-mobile-panel" aria-label="Primary">
 				<ul class="vvc-layout-nav-mobile-list">
 					<LayoutNavMobileNode
-						v-for="item in items"
+						v-for="item in resolvedItems"
 						:key="item.matchPath ?? item.path"
 						:item="item"
-						:current-path="currentPath"
+						:current-path="resolvedCurrentPath"
 						@navigate="isMobileOpen = false"
 					/>
 				</ul>
@@ -54,16 +54,35 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { usePageContext } from 'vike-vue/usePageContext'
 import Drawer from '@vike-vue-content/components/drawer'
 import LayoutNavNode from './LayoutNavNode.vue'
 import LayoutNavMobileNode from './LayoutNavMobileNode.vue'
 import { props as dprops } from './ctx'
 
 const props = defineProps(dprops)
+
+const pageContext = usePageContext()
+
+const resolvedItems = computed(() => {
+	if (props.items.length) return props.items
+	const data = pageContext.data as { headerNav?: typeof props.items }
+	return data?.headerNav ?? []
+})
+
+const resolvedCurrentPath = computed(() => {
+	if (props.currentPath) return props.currentPath
+	const pathname = pageContext.urlPathname
+	const base = (pageContext as { _baseServer?: string })._baseServer ?? '/'
+	if (base === '/' || !pathname.startsWith(base)) return pathname
+	const trimmed = pathname.slice(base.length)
+	return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
+})
+
 const isMobileOpen = ref(false)
 
-watch(() => props.currentPath, () => {
+watch(resolvedCurrentPath, () => {
 	isMobileOpen.value = false
 })
 </script>

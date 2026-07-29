@@ -10,7 +10,7 @@
               <img src="../assets/logo.svg" alt="logo" class="layout-header-logo" />
               <span class="layout-header-title">vike-vue-content</span>
             </a>
-            <LayoutNav :items="headerNav" :current-path="headerCurrentPath" />
+            <LayoutNav />
           </div>
           <div class="layout-header-actions">
 
@@ -83,7 +83,6 @@
 
 <script lang="ts" setup>
 import { ref, onMounted, onUnmounted, computed } from 'vue'
-import { usePageContext } from 'vike-vue/usePageContext'
 import 'element-plus/dist/index.css';
 import 'vike-vue-content/index.css';
 import '../styles/reset.css';
@@ -92,34 +91,15 @@ import { LayoutNav } from 'vike-vue-content/components/layout-nav';
 import { ThemeToggle } from 'vike-vue-content/components/theme-toggle';
 import { ThemeSettings } from 'vike-vue-content/components/theme-settings';
 import { useTheme } from 'vike-vue-content/composables/theme';
-import type { DocsHeaderNavItem } from 'vike-vue-content/shared/types'
 import LanguageSwitcher from '../components/LanguageSwitcher.vue';
 import { type DefineLocaleMessage } from 'vue-i18n'
 import { useI18n } from 'vue-i18n'
 import { type Locale, localeMap } from '../api/locale'
 
 const { locale } = useI18n<DefineLocaleMessage, Locale>()
-const pageContext = usePageContext()
 
 const currentContentLocale = computed(() => {
   return localeMap[locale.value].contentLocale
-})
-
-const headerCurrentPath = computed(() => {
-  const pathname = pageContext.urlPathname
-  const base = (pageContext as { _baseServer?: string })._baseServer ?? '/'
-
-  if (base === '/' || !pathname.startsWith(base)) {
-    return pathname
-  }
-
-  const trimmed = pathname.slice(base.length)
-  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
-})
-
-const headerNav = computed<DocsHeaderNavItem[]>(() => {
-  const data = pageContext.data as { headerNav?: DocsHeaderNavItem[] } | undefined
-  return data?.headerNav ?? []
 })
 
 // 初始化主题

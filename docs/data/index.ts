@@ -17,6 +17,7 @@ import {
 	resolveNavigationItems,
 	toCollectionPath,
 } from '../utils/paths'
+import { resolveSidebarNavigation } from './sidebar'
 
 export type { DocsPageData } from '@vike-vue-content/shared/types'
 
@@ -106,52 +107,4 @@ function buildHeaderNavItem(
 		matchPath: item.path,
 		children: children.length ? children : undefined,
 	}]
-}
-
-function resolveSidebarNavigation(
-	items: ContentNavigationItem[],
-	requestedPath: string,
-): ContentNavigationItem[] {
-	const activeRoot = items.find((item) => matchesNavigationScope(item.path, requestedPath))
-	if (!activeRoot) {
-		return items
-	}
-
-	if (activeRoot.header?.enable !== true) {
-		return items
-	}
-
-	return unwrapSidebarBranch(findDeepestSidebarBranch(activeRoot, requestedPath) ?? activeRoot)
-}
-
-function matchesNavigationScope(itemPath: string, targetPath: string): boolean {
-	if (itemPath === '/') {
-		return true
-	}
-
-	return targetPath === itemPath || targetPath.startsWith(`${itemPath}/`)
-}
-
-function findDeepestSidebarBranch(
-	item: ContentNavigationItem,
-	requestedPath: string,
-): ContentNavigationItem | null {
-	for (const child of item.children ?? []) {
-		if (!matchesNavigationScope(child.path, requestedPath)) {
-			continue
-		}
-
-		const descendant = findDeepestSidebarBranch(child, requestedPath)
-		return descendant ?? (child.children?.length ? child : null)
-	}
-
-	return item.children?.length ? item : null
-}
-
-function unwrapSidebarBranch(item: ContentNavigationItem): ContentNavigationItem[] {
-	if (item.page === false && item.children?.length) {
-		return item.children
-	}
-
-	return [item]
 }

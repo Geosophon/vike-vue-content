@@ -21,8 +21,8 @@ import { LayoutNav } from 'vike-vue-content/components/layout-nav'
 
 | Prop | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `items` | `LayoutNavItem[]` | `[]` | 顶栏导航项数组，支持 `children` 嵌套。 |
-| `currentPath` | `string` | `''` | 当前路径，用于高亮激活项。 |
+| `items` | `LayoutNavItem[]` | 自动取自 `pageContext.data.headerNav` | 顶栏导航项数组，支持 `children` 嵌套。 |
+| `currentPath` | `string` | 自动取自 `pageContext.urlPathname`（已去除 base） | 当前路径，用于高亮激活项。 |
 
 `LayoutNavItem` 结构如下：
 
@@ -37,39 +37,19 @@ type LayoutNavItem = {
 
 ## 用法
 
-最常见的来源是 docs 数据加载器注入的 `pageContext.data.headerNav`：
+最简单的用法——`LayoutNav` 自动读取 `headerNav` 并派生 `currentPath`：
 
 ```vue
-<script setup lang="ts">
-import { computed } from 'vue'
-import { usePageContext } from 'vike-vue/usePageContext'
+<script setup>
 import { LayoutNav } from 'vike-vue-content/components/layout-nav'
-import type { DocsHeaderNavItem } from 'vike-vue-content/shared/types'
-
-const pageContext = usePageContext()
-
-const headerNav = computed<DocsHeaderNavItem[]>(() => {
-  const data = pageContext.data as { headerNav?: DocsHeaderNavItem[] } | undefined
-  return data?.headerNav ?? []
-})
-
-const currentPath = computed(() => {
-  const pathname = pageContext.urlPathname
-  const base = (pageContext as { _baseServer?: string })._baseServer ?? '/'
-
-  if (base === '/' || !pathname.startsWith(base)) {
-    return pathname
-  }
-
-  const trimmed = pathname.slice(base.length)
-  return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
-})
 </script>
 
 <template>
-  <LayoutNav :items="headerNav" :current-path="currentPath" />
+  <LayoutNav />
 </template>
 ```
+
+只有当你需要覆盖默认行为（比如过滤导航项或自定义路径匹配策略）时，才需要显式传入 `items` 或 `current-path`。
 
 ## 何时使用
 
@@ -82,6 +62,6 @@ const currentPath = computed(() => {
 - 没有导航项时不渲染任何内容
 - 子项通过 `children` 递归渲染
 - 移动端点击菜单项后会自动关闭抽屉
-- 如果站点部署在非 `/` base 下，建议传入去掉 base 前缀后的 `currentPath`
+- 自动去除站点 base 前缀以匹配激活态路径
 
 如果你想完全自定义 header UI，也可以直接消费 [目录配置与重定向](/zh-CN/guide/content-config) 里提到的 `pageContext.data.headerNav` 数据。
