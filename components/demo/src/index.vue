@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-import { computed, onMounted } from 'vue'
+import { type Component, computed, defineAsyncComponent, onMounted, ref } from 'vue'
 import { ComarkRenderer } from '@comark/vue'
+import type { ContentDemoLoader } from '@vike-vue-content/shared/types'
 import CodeGroup from '@vike-vue-content/components/code-group'
 import CodePreview from '@vike-vue-content/components/code-preview'
 import { useContentRenderer } from '@vike-vue-content/composables/content-renderer'
@@ -11,12 +12,30 @@ const { demos, parsedSources, components } = useContentRenderer()
 
 const previewKey = computed(() => props.preview.trim())
 
-const demoComponent = computed(() => {
-	console.debug('previewKey.value', previewKey.value)
-	console.debug('demos.value', demos.value)
-	console.debug('demos.value[previewKey.value]', demos.value[previewKey.value])
-	return demos.value[previewKey.value] 
+const ssrEnabled = computed(() => props.ssr !== false && props.ssr !== 'false')
+
+const mounted = ref(false)
+onMounted(() => {
+	mounted.value = true
 })
+
+const asyncComponents = new Map<string, Component>()
+
+const demoComponent = computed(() => {
+	const raw = demos.value[previewKey.value]
+	if (!raw) return undefined
+	if (typeof raw === 'function' && !('render' in raw) && !('setup' in raw)) {
+		let component = asyncComponents.get(previewKey.value)
+		if (!component) {
+			component = defineAsyncComponent(raw as ContentDemoLoader)
+			asyncComponents.set(previewKey.value, component)
+		}
+		return component
+	}
+	return raw as Component
+})
+
+const previewVisible = computed(() => ssrEnabled.value || mounted.value)
 
 const sourceKeys = computed(() => {
 	if (props.source) return normalizeSourceKeys(props.source)
@@ -39,7 +58,7 @@ function normalizeSourceKeys(source: string | string[]): string[] {
 
 <template>
 	<CodePreview>
-		<component v-if="demoComponent" :is="demoComponent" />
+		<component v-if="demoComponent && previewVisible" :is="demoComponent" />
 
 		<template #source v-if="parsedSources">
 			<CodeGroup>

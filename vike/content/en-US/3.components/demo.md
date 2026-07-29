@@ -42,6 +42,7 @@ Minimal usage: when `source` is omitted, the source code for the `preview` key i
 |------|------|----------|-------------|
 | `preview` | `string` | Yes | Key of the preview component, corresponding to the file path in demos (including `.vue`) |
 | `source` | `string \| string[]` | No | Source file key(s). When omitted, defaults to the `preview` key's source |
+| `ssr` | `boolean` | No | Defaults to `true`. Set `:ssr='false'` to skip server-side rendering and mount the preview on the client only — useful when the demo (or its dependencies) accesses `window`/`document` at import time (e.g. monaco-editor) |
 
 ## Usage Examples
 
@@ -80,6 +81,18 @@ The leading `:` before `source` is MDC's JS expression binding syntax, so the va
 ````
 
 Source area shows only `hello/data.txt`.
+
+### Client-only rendering
+
+````md
+:::demo{preview="client-only/index.vue", :ssr='false'}
+:::
+````
+
+The preview is skipped during SSR and mounted after hydration. Use this when the demo (or a dependency like monaco-editor) touches `window` at module scope — the demo below reads `window.navigator.userAgent` at module top level, so it cannot load on the server. Since demos are lazy-loaded async components, omitting `:ssr='false'` won't crash the page, but the server renders an empty preview and hydration reports a mismatch warning; with it, the server skips loading entirely and both sides stay consistent. The source code is still rendered on the server.
+
+:::demo{preview="client-only/index.vue", :ssr='false'}
+:::
 
 ## Data Flow
 
