@@ -7,6 +7,7 @@ export type DocsPageOptions = {
 	demosDir?: string
 	title?: string
 	searchIndex?: boolean
+	lang?: string
 }
 
 export type ResolvedDocsPageOptions = {

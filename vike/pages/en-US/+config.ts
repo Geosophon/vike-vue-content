@@ -5,4 +5,5 @@ export default defineDocsPageConfig({
     contentDir: 'content',
     demosDir: 'demos_en',
     searchIndex: true, 
+    lang: 'en-US',
 })

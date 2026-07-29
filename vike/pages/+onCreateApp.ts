@@ -1,6 +1,12 @@
 import { ID_INJECTION_KEY } from "element-plus";
 import type { PageContext } from 'vike/types'
-import { i18n } from '../i18n'
+import { createAppI18n } from '../i18n'
+import { Locale, localeMap } from '../api/locale'
+
+function resolveUrlLocale(urlPathname: string): Locale {
+  const firstPath = urlPathname.split('/').filter(Boolean)[0]
+  return firstPath && firstPath in localeMap ? firstPath as Locale : Locale.enUS
+}
 
 function onCreateApp(ctx: PageContext) {
   if (!ctx.app) return
@@ -9,7 +15,7 @@ function onCreateApp(ctx: PageContext) {
     prefix: 1024,
     current: 0,
   });
-  ctx.app.use(i18n)
+  ctx.app.use(createAppI18n(resolveUrlLocale(ctx.urlPathname)))
 
 }
 

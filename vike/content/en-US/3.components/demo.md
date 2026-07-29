@@ -85,13 +85,13 @@ Source area shows only `hello/data.txt`.
 ### Client-only rendering
 
 ````md
-:::demo{preview="hello/index.vue", :ssr='false'}
+:::demo{preview="client-only/index.vue", :ssr='false'}
 :::
 ````
 
-The preview is skipped during SSR and mounted after hydration. Use this when the demo transitively imports browser-only libraries that touch `window` at module scope. The source code is still rendered on the server.
+The preview is skipped during SSR and mounted after hydration. Use this when the demo (or a dependency like monaco-editor) touches `window` at module scope — the demo below reads `window.navigator.userAgent` at module top level, so it cannot load on the server. Since demos are lazy-loaded async components, omitting `:ssr='false'` won't crash the page, but the server renders an empty preview and hydration reports a mismatch warning; with it, the server skips loading entirely and both sides stay consistent. The source code is still rendered on the server.
 
-:::demo{preview="hello/index.vue", :ssr='false'}
+:::demo{preview="client-only/index.vue", :ssr='false'}
 :::
 
 ## Data Flow

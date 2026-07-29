@@ -85,13 +85,13 @@ export default defineDocsPageConfig({
 ### 仅客户端渲染
 
 ````md
-:::demo{preview="hello/index.vue", :ssr='false'}
+:::demo{preview="client-only/index.vue", :ssr='false'}
 :::
 ````
 
-SSR 阶段跳过预览渲染，水合后再在客户端挂载。当 demo 间接引入了在模块顶层访问 `window` 的纯浏览器库时使用。源码区仍然正常服务端渲染。
+SSR 阶段跳过预览渲染，水合后再在客户端挂载。当 demo（或其依赖，如 monaco-editor）在模块顶层访问 `window` 时使用——下面这个 demo 在模块顶层读取 `window.navigator.userAgent`，服务端无法加载。由于 demo 以异步组件懒加载，不加 `:ssr='false'` 页面不会报错，但服务端预览区渲染为空，水合时会产生 mismatch 警告；加上后服务端直接跳过加载，两端一致。源码区仍然正常服务端渲染。
 
-:::demo{preview="hello/index.vue", :ssr='false'}
+:::demo{preview="client-only/index.vue", :ssr='false'}
 :::
 
 ## 数据流
