@@ -85,19 +85,16 @@ export function demoAutoCollectPlugin(): Plugin {
 
     if (entries.length === 0) return 'export const demosByDir = {};'
 
-    const imports = entries.map((e, i) => `import Demo_${i} from '${e.path}'`).join('\n')
-
     const dirMap: Record<string, string[]> = {}
-    for (let i = 0; i < entries.length; i++) {
-      const e = entries[i]
-      ;(dirMap[e.dir] ??= []).push(`'${e.name}': Demo_${i}`)
+    for (const e of entries) {
+      ;(dirMap[e.dir] ??= []).push(`'${e.name}': () => import('${e.path}')`)
     }
 
     const dirEntries = Object.entries(dirMap).map(
       ([dir, items]) => `'${dir}': {\n${items.join(',\n')}\n}`,
     )
 
-    return `${imports}\n\nexport const demosByDir = {\n${dirEntries.join(',\n')}\n}`
+    return `export const demosByDir = {\n${dirEntries.join(',\n')}\n}`
   }
 
   function generateSourceModule(): string {

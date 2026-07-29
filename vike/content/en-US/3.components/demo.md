@@ -42,6 +42,7 @@ Minimal usage: when `source` is omitted, the source code for the `preview` key i
 |------|------|----------|-------------|
 | `preview` | `string` | Yes | Key of the preview component, corresponding to the file path in demos (including `.vue`) |
 | `source` | `string \| string[]` | No | Source file key(s). When omitted, defaults to the `preview` key's source |
+| `ssr` | `boolean` | No | Defaults to `true`. Set `:ssr='false'` to skip server-side rendering and mount the preview on the client only — useful when the demo (or its dependencies) accesses `window`/`document` at import time (e.g. monaco-editor) |
 
 ## Usage Examples
 
@@ -80,6 +81,18 @@ The leading `:` before `source` is MDC's JS expression binding syntax, so the va
 ````
 
 Source area shows only `hello/data.txt`.
+
+### Client-only rendering
+
+````md
+:::demo{preview="hello/index.vue", :ssr='false'}
+:::
+````
+
+The preview is skipped during SSR and mounted after hydration. Use this when the demo transitively imports browser-only libraries that touch `window` at module scope. The source code is still rendered on the server.
+
+:::demo{preview="hello/index.vue", :ssr='false'}
+:::
 
 ## Data Flow
 

@@ -9,4 +9,8 @@ export const props = {
 		type: [String, Array] as PropType<string | string[]>,
 		default: undefined,
 	},
+	ssr: {
+		type: [Boolean, String] as PropType<boolean | string>,
+		default: true,
+	},
 }

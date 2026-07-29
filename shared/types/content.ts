@@ -57,7 +57,9 @@ export type ContentNavigationItem = {
 
 export type ContentComponents = Record<string, Component>
 
-export type ContentDemos = Record<string, Component>
+export type ContentDemoLoader = () => Promise<Component | { default: Component }>
+
+export type ContentDemos = Record<string, Component | ContentDemoLoader>
 
 export type ContentSources = Record<string, string>
 

@@ -42,6 +42,7 @@ export default defineDocsPageConfig({
 |------|------|------|------|
 | `preview` | `string` | 是 | 预览组件的 key，对应 demos 目录下的文件路径（含 `.vue`） |
 | `source` | `string \| string[]` | 否 | 源码文件 key 数组，省略时默认使用 `preview` 对应的源码 |
+| `ssr` | `boolean` | 否 | 默认 `true`。设为 `:ssr='false'` 时跳过服务端渲染，仅在客户端挂载预览——适用于 demo（或其依赖）在模块顶层访问 `window`/`document` 的场景（如 monaco-editor） |
 
 ## 用法示例
 
@@ -80,6 +81,18 @@ export default defineDocsPageConfig({
 ````
 
 源码区仅展示 `hello/data.txt` 的内容。
+
+### 仅客户端渲染
+
+````md
+:::demo{preview="hello/index.vue", :ssr='false'}
+:::
+````
+
+SSR 阶段跳过预览渲染，水合后再在客户端挂载。当 demo 间接引入了在模块顶层访问 `window` 的纯浏览器库时使用。源码区仍然正常服务端渲染。
+
+:::demo{preview="hello/index.vue", :ssr='false'}
+:::
 
 ## 数据流
 
