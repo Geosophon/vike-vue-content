@@ -15,6 +15,7 @@ import {
   extractHeadingMetadata,
   extractTitleFromMarkdown,
 } from '../metadata'
+import { rewriteRelativeMarkdownLinks } from '../links'
 import type { createParse } from 'comark'
 
 const CONTENT_DIRECTORY_CONFIG_FILE = '.config.yml'
@@ -80,6 +81,7 @@ export async function readContentEntry(
     ?? buildFallbackTitleFromStem(routeStem)
   const description = asString(frontmatter.description)
   const navigation = normalizePageNavigation(frontmatter.navigation, routePath)
+  const bodyTree = rewriteRelativeMarkdownLinks(parsed, relPath)
 
   return {
     id: relPath,
@@ -90,7 +92,7 @@ export async function readContentEntry(
     description,
     toc,
     navigation,
-    body: attachContentMetadata(parsed, toc, headingMeta),
+    body: attachContentMetadata(bodyTree, toc, headingMeta),
     rawbody,
     frontmatter,
     meta: asRecord(parsed.meta),
