@@ -254,6 +254,11 @@
       "import": "./query/content/index.es.js",
       "types": "./query/content/index.d.ts"
     },
+    "./query/links": {
+      "default": "./query/links/index.es.js",
+      "import": "./query/links/index.es.js",
+      "types": "./query/links/index.d.ts"
+    },
     "./query/metadata": {
       "default": "./query/metadata/index.es.js",
       "import": "./query/metadata/index.es.js",

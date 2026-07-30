@@ -52,6 +52,10 @@ export {
   buildToc,
   attachContentMetadata,
 } from './metadata'
+export {
+  rewriteRelativeMarkdownLinks,
+  MD_LINK_MARKER_ATTR,
+} from './links'
 
 // ─── Content plugins (configure once, use everywhere) ────────
 

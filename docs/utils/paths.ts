@@ -1,3 +1,5 @@
+import type { ComarkElement, ComarkNode } from 'comark'
+import { MD_LINK_MARKER_ATTR } from '@vike-vue-content/query'
 import type { ContentEntry, ContentNavigationItem } from '@vike-vue-content/shared/types'
 
 import { normalizeRoutePath, type ResolvedDocsPageOptions } from '../config/options'
@@ -22,7 +24,44 @@ export function mapContentEntryPath(entry: ContentEntry, options: ResolvedDocsPa
 	return {
 		...entry,
 		path: fromCollectionPath(entry.path, options),
+		body: mapBodyLinks(entry.body, options),
 	}
+}
+
+function mapBodyLinks(body: unknown, options: ResolvedDocsPageOptions): unknown {
+	if (!body || typeof body !== 'object' || !Array.isArray((body as { nodes?: unknown }).nodes)) {
+		return body
+	}
+
+	const tree = body as { nodes: ComarkNode[] }
+	return {
+		...tree,
+		nodes: tree.nodes.map((node) => mapNodeLinks(node, options)),
+	}
+}
+
+function mapNodeLinks(node: ComarkNode, options: ResolvedDocsPageOptions): ComarkNode {
+	if (typeof node === 'string' || !Array.isArray(node) || typeof node[0] !== 'string') {
+		return node
+	}
+
+	const [tag, attributes, ...children] = node as ComarkElement
+	const nextChildren = children.map((child) => mapNodeLinks(child, options))
+
+	if (tag !== 'a' || !attributes || !(MD_LINK_MARKER_ATTR in attributes)) {
+		return [tag, attributes, ...nextChildren]
+	}
+
+	const { [MD_LINK_MARKER_ATTR]: _marker, ...rest } = attributes
+	const href = typeof rest.href === 'string' ? remapHref(rest.href, options) : rest.href
+	return [tag, { ...rest, href }, ...nextChildren]
+}
+
+function remapHref(href: string, options: ResolvedDocsPageOptions): string {
+	const suffixIndex = href.search(/[#?]/)
+	const pathPart = suffixIndex === -1 ? href : href.slice(0, suffixIndex)
+	const suffix = suffixIndex === -1 ? '' : href.slice(suffixIndex)
+	return fromCollectionPath(pathPart, options) + suffix
 }
 
 export function mapNavigationTree(
