@@ -7,11 +7,11 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/EralChen/vike-vue-content.git"
+    "url": "git+https://github.com/Geosophon/vike-vue-content.git"
   },
-  "homepage": "https://github.com/EralChen/vike-vue-content#readme",
+  "homepage": "https://github.com/Geosophon/vike-vue-content#readme",
   "bugs": {
-    "url": "https://github.com/EralChen/vike-vue-content/issues"
+    "url": "https://github.com/Geosophon/vike-vue-content/issues"
   },
   "keywords": [
     "vike",
