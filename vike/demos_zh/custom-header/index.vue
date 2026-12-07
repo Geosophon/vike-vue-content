@@ -28,6 +28,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { usePageContext } from 'vike-vue/usePageContext'
+import { resolveBaseServer } from 'vike-vue-content/shared/base'
 import type { DocsHeaderNavItem } from 'vike-vue-content/shared/types'
 import { Link } from 'vike-vue-content/components/link'
 
@@ -40,7 +41,7 @@ const headerNav = computed<DocsHeaderNavItem[]>(() => {
 
 const currentPath = computed(() => {
   const pathname = pageContext.urlPathname
-  const base = (pageContext as { _baseServer?: string })._baseServer ?? '/'
+  const base = resolveBaseServer(pageContext)
 
   if (base === '/' || !pathname.startsWith(base)) {
     return pathname

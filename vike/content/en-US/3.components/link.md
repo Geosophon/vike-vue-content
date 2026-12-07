@@ -30,7 +30,7 @@ import { Link } from 'vike-vue-content/components/link'
 ## Behavior
 
 - Only handles **internal absolute paths** starting with `/`; external links, anchors, and relative paths pass through unchanged.
-- The base is injected at runtime by Vike via `pageContext._baseServer`, never baked in at library build time, so the built component is decoupled from the deployment path.
+- The base is injected at runtime by Vike via `pageContext._baseServer`, never baked in at library build time, so the built component is decoupled from the deployment path. With Server Routing (`clientRouting: false`) the client pageContext has no `_baseServer`; call `setBaseServer(import.meta.env.BASE_URL)` in the host `+onCreateApp`, otherwise client-only links (the narrow-screen drawer sidebar, command palette results) lose the base. See [deployment](/en-US/guide/deployment).
 - **External links open in a new tab automatically**: links starting with `http://`, `https://`, or `//` get `target="_blank"` and `rel="noopener noreferrer"`. An explicit `target` / `rel` takes precedence and overrides this default.
 
 ## Controlling links in Markdown
