@@ -30,7 +30,7 @@ import { Link } from 'vike-vue-content/components/link'
 ## 行为
 
 - 只处理以 `/` 开头的**站内绝对路径**；外链、锚点、相对路径原样透传。
-- base 在运行时由 Vike 通过 `pageContext._baseServer` 注入，不会在组件库构建时被固化，因此组件产物与部署路径解耦。
+- base 在运行时由 Vike 通过 `pageContext._baseServer` 注入，不会在组件库构建时被固化，因此组件产物与部署路径解耦。Server Routing（`clientRouting: false`）下客户端 pageContext 没有 `_baseServer`，需在宿主 `+onCreateApp` 里调用 `setBaseServer(import.meta.env.BASE_URL)` 兜底，否则窄屏抽屉等“客户端才挂载”的链接会丢 base，详见[部署](/zh-CN/guide/deployment)。
 - **外链自动新窗口打开**：以 `http://`、`https://` 或 `//` 开头的链接会自动加上 `target="_blank"` 与 `rel="noopener noreferrer"`。显式传入的 `target` / `rel` 优先级更高，可覆盖此默认行为。
 
 ## Markdown 中控制链接

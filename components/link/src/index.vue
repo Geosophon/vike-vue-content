@@ -7,13 +7,15 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 import { usePageContext } from 'vike-vue/usePageContext'
+import { resolveBaseServer } from '@vike-vue-content/shared/base'
 import { props as dprops, emits } from './ctx'
 
 const props = defineProps(dprops)
 const emit = defineEmits(emits)
 
-// base 由宿主在运行时通过 Vike 注入（pageContext._baseServer），
-// 不会在组件库构建时被编译固化。
+// base 由宿主在运行时注入：Vike 的 pageContext._baseServer，缺失时用宿主的
+// setBaseServer()。Server Routing 下客户端 pageContext 没有 _baseServer，
+// 只在客户端挂载的链接（移动端抽屉侧边栏、命令面板结果）必须靠后者兜底。
 const pageContext = usePageContext() as unknown as { _baseServer?: string }
 
 // 带协议的绝对地址（http://、https://）或协议相对地址（//）视为外链。
@@ -51,7 +53,7 @@ const resolvedHref = computed(() => {
 	if (!href || !href.startsWith('/')) {
 		return href
 	}
-	const base = pageContext._baseServer ?? '/'
+	const base = resolveBaseServer(pageContext)
 	return prependBase(href, base)
 })
 </script>

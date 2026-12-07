@@ -56,6 +56,7 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
 import { usePageContext } from 'vike-vue/usePageContext'
+import { resolveBaseServer } from '@vike-vue-content/shared/base'
 import Drawer from '@vike-vue-content/components/drawer'
 import LayoutNavNode from './LayoutNavNode.vue'
 import LayoutNavMobileNode from './LayoutNavMobileNode.vue'
@@ -74,7 +75,7 @@ const resolvedItems = computed(() => {
 const resolvedCurrentPath = computed(() => {
 	if (props.currentPath) return props.currentPath
 	const pathname = pageContext.urlPathname
-	const base = (pageContext as { _baseServer?: string })._baseServer ?? '/'
+	const base = resolveBaseServer(pageContext)
 	if (base === '/' || !pathname.startsWith(base)) return pathname
 	const trimmed = pathname.slice(base.length)
 	return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
