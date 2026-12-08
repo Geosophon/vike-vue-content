@@ -31,14 +31,16 @@ jobs:
         with:
           version: 11
 
+      # 不要加 registry-url：它会往 runner 的 .npmrc 写
+      # //registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}，没有 token 时
+      # npm 会拿这个空占位去认证，直接把 OIDC 换证挡掉。
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
 
-      # Trusted Publishing 需要 npm >= 11.5.1，且不能有 registry-url 写出来的
-      # ${NODE_AUTH_TOKEN} 占位，否则 npm 会拿空 token 去换 OIDC，换不动。
+      # Trusted Publishing 要求 npm >= 11.5.1
       - name: Upgrade npm
         run: npm install --global npm@^11.6.0
 
@@ -65,51 +67,17 @@ jobs:
         if: steps.version.outputs.exists == 'false'
         run: pnpm run lib
 
-      # 首选：不带任何 token，靠 GitHub OIDC 换一次性发布凭证
-      - name: Publish to npm (OIDC)
-        id: publish_oidc
+      # 发布凭据来自 GitHub OIDC：仓库侧不存任何 npm token
+      - name: Publish to npm
         if: steps.version.outputs.exists == 'false'
-        continue-on-error: true
         working-directory: entry
         run: npm publish --registry https://registry.npmjs.org --access public --provenance ${{ inputs.dry_run == true && '--dry-run' || '' }}
 
-      # 兜底：OIDC 还没在 npm 侧配置好时，用仓库 secret 发
-      - name: Publish to npm (token fallback)
-        id: publish_fallback
-        if: steps.version.outputs.exists == 'false' && steps.publish_oidc.outcome == 'failure'
-        working-directory: entry
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          printf '//registry.npmjs.org/:_authToken=%s\n' "$NODE_AUTH_TOKEN" > "$RUNNER_TEMP/npmrc"
-          NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npmrc" \
-            npm publish --registry https://registry.npmjs.org --access public --provenance ${{ inputs.dry_run == true && '--dry-run' || '' }}
-
-      - name: Check publish result
-        id: result
-        if: steps.version.outputs.exists == 'false'
-        run: |
-          if [ "${{ steps.publish_oidc.outcome }}" = "success" ] || [ "${{ steps.publish_fallback.outcome }}" = "success" ]; then
-            echo "ok=true" >> "$GITHUB_OUTPUT"
-            if [ "${{ steps.publish_oidc.outcome }}" = "success" ]; then
-              echo "::notice::通过 OIDC 信任发布，未使用 token"
-            else
-              echo "::warning::OIDC 不可用，回退到 NPM_TOKEN 发布"
-            fi
-          else
-            echo "ok=false" >> "$GITHUB_OUTPUT"
-            echo "::error::两条发布路径都失败了"
-          fi
-
       - name: Tag release
-        if: steps.result.outputs.ok == 'true' && inputs.dry_run != true
+        if: steps.version.outputs.exists == 'false' && inputs.dry_run != true
         run: |
           git tag "v${{ steps.version.outputs.value }}"
           git push origin "v${{ steps.version.outputs.value }}"
-
-      - name: Fail if nothing published
-        if: steps.version.outputs.exists == 'false' && steps.result.outputs.ok != 'true'
-        run: exit 1
 
       - name: Summary
         run: |
@@ -121,9 +89,7 @@ jobs:
               echo "- 结果：已存在于 npm，本次跳过"
             elif [ "${{ inputs.dry_run }}" = "true" ]; then
               echo "- 结果：dry-run，只构建未发布"
-            elif [ "${{ steps.publish_oidc.outcome }}" = "success" ]; then
-              echo "- 结果：已通过 **OIDC 信任发布** → https://www.npmjs.com/package/vike-vue-content/v/${{ steps.version.outputs.value }}"
             else
-              echo "- 结果：已发布（token 兜底，OIDC 未生效）→ https://www.npmjs.com/package/vike-vue-content/v/${{ steps.version.outputs.value }}"
+              echo "- 结果：已发布（OIDC 信任发布）→ https://www.npmjs.com/package/vike-vue-content/v/${{ steps.version.outputs.value }}"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
