@@ -3,13 +3,14 @@ import {
 	getContentIndex,
 	parseDemoSources,
 } from '@vike-vue-content/query'
-import type { ContentNavigationItem, DocsPageData } from '@vike-vue-content/shared/types'
+import type { DocsPageData } from '@vike-vue-content/shared/types'
 import path from 'node:path'
 import type { PageContextServer } from 'vike/types'
 import { sourcesByDir } from 'virtual:vvc-demo-sources'
 
 import { resolveDocsPageOptions } from '../config/options'
 import { getDocsRouteBaseFromRouteParams } from '../route'
+import { buildHeaderNav } from '../header-nav'
 import {
 	mapContentEntryPath,
 	mapNavigationItem,
@@ -20,6 +21,7 @@ import {
 import { resolveSidebarNavigation } from './sidebar'
 
 export type { DocsPageData } from '@vike-vue-content/shared/types'
+export { buildHeaderNav, buildHeaderNavItem, resolveHeaderNav } from '../header-nav'
 
 export async function data(pageContext: PageContextServer): Promise<DocsPageData> {
 	const docsBase = getDocsRouteBaseFromRouteParams(pageContext.routeParams)
@@ -80,31 +82,4 @@ function readDocsConfig(config: PageContextServer['config']): unknown {
 function readContentPlugins(config: PageContextServer['config']): unknown[] {
 	const content = (config as { content?: { plugins?: unknown[] } }).content
 	return content?.plugins ?? []
-}
-
-function buildHeaderNav(
-	items: ContentNavigationItem[],
-): DocsPageData['headerNav'] {
-	return items.flatMap((item) => buildHeaderNavItem(item))
-}
-
-function buildHeaderNavItem(
-	item: ContentNavigationItem,
-): DocsPageData['headerNav'] {
-	const children = (item.children ?? []).flatMap((child) => buildHeaderNavItem(child))
-
-	if (item.navigation?.hidden === true || item.navigation?.flatten === true) {
-		return children
-	}
-
-	if (item.header?.enable !== true) {
-		return children
-	}
-
-	return [{
-		title: item.header.label ?? item.title,
-		path: item.path,
-		matchPath: item.path,
-		children: children.length ? children : undefined,
-	}]
 }

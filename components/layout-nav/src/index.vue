@@ -68,8 +68,10 @@ const pageContext = usePageContext()
 
 const resolvedItems = computed(() => {
 	if (props.items.length) return props.items
-	const data = pageContext.data as { headerNav?: typeof props.items }
-	return data?.headerNav ?? []
+	const data = pageContext.data as { headerNav?: typeof props.items } | undefined
+	if (data?.headerNav?.length) return data.headerNav
+	// 非 docs 页面没有 pageContext.data，走 headerNav 配置注入的那份
+	return (pageContext as { headerNav?: typeof props.items }).headerNav ?? []
 })
 
 const resolvedCurrentPath = computed(() => {
