@@ -1,0 +1,92 @@
+name: Publish npm
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 只构建校验、不真正发布
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm exec vitest run
+
+      - name: Read entry version
+        id: version
+        run: |
+          VERSION=$(node -p "require('./entry/package.json').version")
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "vike-vue-content@$VERSION" version >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::vike-vue-content@$VERSION 已在 npm 上，跳过发布"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::准备发布 vike-vue-content@$VERSION"
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Build entry package
+        if: steps.version.outputs.exists == 'false'
+        run: pnpm run lib
+
+      - name: Publish to npm
+        if: steps.version.outputs.exists == 'false'
+        working-directory: entry
+        run: npm publish --access public --provenance ${{ inputs.dry_run == true && '--dry-run' || '' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Tag release
+        if: steps.version.outputs.exists == 'false' && inputs.dry_run != true
+        run: |
+          git tag "v${{ steps.version.outputs.value }}"
+          git push origin "v${{ steps.version.outputs.value }}"
+
+      - name: Summary
+        run: |
+          {
+            echo "### vike-vue-content"
+            echo ""
+            echo "- 版本：\`${{ steps.version.outputs.value }}\`"
+            if [ "${{ steps.version.outputs.exists }}" = "true" ]; then
+              echo "- 结果：已存在于 npm，本次跳过"
+            elif [ "${{ inputs.dry_run }}" = "true" ]; then
+              echo "- 结果：dry-run，只构建未发布"
+            else
+              echo "- 结果：已发布 → https://www.npmjs.com/package/vike-vue-content/v/${{ steps.version.outputs.value }}"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
