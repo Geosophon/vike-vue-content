@@ -274,6 +274,11 @@
       "import": "./shared/index.es.js",
       "types": "./shared/index.d.ts"
     },
+    "./shared/base": {
+      "default": "./shared/base/index.es.js",
+      "import": "./shared/base/index.es.js",
+      "types": "./shared/base/index.d.ts"
+    },
     "./shared/symbols": {
       "default": "./shared/symbols/index.es.js",
       "import": "./shared/symbols/index.es.js",
@@ -342,7 +347,7 @@
     "oxc-parser": "^0.135.0",
     "shiki": "^4.2.0",
     "tinyglobby": "^0.2.0",
-    "vike-vue": "^0.9.11",
+    "vike-vue": "^0.9.17",
     "yaml": "^2.9.0"
   },
   "peerDependencies": {

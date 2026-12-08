@@ -9,6 +9,6 @@
   "type": "module",
   "dependencies": {
     "@vike-vue-content/theme": "workspace:*",
-    "vike-vue": "^0.9.11"
+    "vike-vue": "^0.9.17"
   }
 }
