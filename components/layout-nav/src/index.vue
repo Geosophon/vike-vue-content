@@ -76,7 +76,11 @@ const resolvedItems = computed(() => {
 
 const resolvedCurrentPath = computed(() => {
 	if (props.currentPath) return props.currentPath
+	// server routing（clientRouting: false）下 pageContext.urlPathname 不会传到客户端，
+	// 直接读会抛 `Cannot read properties of undefined (reading 'startsWith')`，
+	// 并留下一堆 hydration mismatch；客户端这里退回 location.pathname。
 	const pathname = pageContext.urlPathname
+		?? (typeof window === 'undefined' ? '/' : window.location.pathname)
 	const base = resolveBaseServer(pageContext)
 	if (base === '/' || !pathname.startsWith(base)) return pathname
 	const trimmed = pathname.slice(base.length)
