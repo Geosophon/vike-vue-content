@@ -31,4 +31,11 @@ export default {
 
   theme: 'custom',
   themes: [custom],
+
+  // docs 页面之外（落地页等）也需要顶栏导航，用 headerNav 指定数据来源
+  headerNav: {
+    collection: 'zh-CN',
+    contentDir: 'content',
+    base: '/zh-CN',
+  },
 } satisfies Config;

@@ -59,6 +59,7 @@ import { LayoutNav } from 'vike-vue-content/components/layout-nav'
 
 ## 行为
 
+- 数据来源依次是：items prop → pageContext.data.headerNav（docs 页）→ pageContext.headerNav（由 headerNav 配置注入，非 docs 页）
 - 没有导航项时不渲染任何内容
 - 子项通过 `children` 递归渲染
 - 移动端点击菜单项后会自动关闭抽屉
