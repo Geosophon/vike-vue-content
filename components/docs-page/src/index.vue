@@ -473,11 +473,18 @@ watch([requestedPath, tocLinks], async () => {
 
 /* ==================== Responsive ==================== */
 
-@media (max-width: 1100px) {
-	.vvc-docs-page,
+/* 三栏（220 + 正文 + 220 + 2×32 gap + 页面内边距）要到 1200 才有像样的正文宽度，
+   再窄就先收掉右侧目录，只留 sidebar + content 两栏 */
+@media (max-width: 1200px) {
+	/* 三栏放不下右侧目录，先收成 sidebar + content 两栏 */
 	.vvc-docs-page.has-page-outline {
-		grid-template-columns: 1fr;
-		grid-template-areas: 'content';
+		grid-template-columns: 220px minmax(0, 1fr);
+		grid-template-areas: 'sidebar content';
+	}
+
+	/* 收掉 outline 时它身上的 grid-area: outline 不能留着，否则会生成隐式轨道压到正文上 */
+	.vvc-docs-page-outline {
+		display: none !important;
 	}
 }
 
@@ -525,13 +532,16 @@ watch([requestedPath, tocLinks], async () => {
 		margin-left: 2px;
 	}
 
-	/* Hide desktop sidebar / outline on mobile */
+	/* Hide desktop sidebar on mobile（outline 已在 1100 断点收起） */
 	.vvc-docs-page-sidebar {
 		display: none !important;
 	}
 
-	.vvc-docs-page-outline {
-		display: none !important;
+	/* sidebar 藏掉后不留空轨道 */
+	.vvc-docs-page,
+	.vvc-docs-page.has-page-outline {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas: 'content';
 	}
 }
 </style>
