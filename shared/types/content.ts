@@ -63,14 +63,14 @@ export type ContentDemos = Record<string, Component | ContentDemoLoader>
 
 export type ContentSources = Record<string, string>
 
-export type ContentParsedSources = Record<string, import('comark').ComarkTree>
+export type ContentParsedSources = Record<string, import('comark').MarkdownDocument>
 
 export type ContentConfig = {
 	plugins?: unknown[]
 	components?: ContentComponents
 }
 
-export type ContentBody = import('comark').ComarkTree
+export type ContentBody = import('comark').MarkdownDocument
 
 export type ContentData = Record<string, unknown>
 

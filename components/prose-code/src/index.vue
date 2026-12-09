@@ -33,6 +33,7 @@ function copyCode() {
 			ref="preRef"
 			class="vvc-prose-code-pre"
 			:class="[props.class, props.language ? `language-${props.language}` : '']"
+			tabindex="0"
 		><slot /></pre>
 	</div>
 </template>

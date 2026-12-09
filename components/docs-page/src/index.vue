@@ -82,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ComarkTree } from 'comark'
+import type { MarkdownDocument } from 'comark'
 import type { ContentComponents, ContentConfig, ContentTocLink, DocsPageData } from '@vike-vue-content/shared/types'
 import { demosByDir as autoDemos } from 'virtual:vvc-demos'
 import { sourcesByDir as autoSources } from 'virtual:vvc-demo-sources'
@@ -157,7 +157,7 @@ const searchItems = computed<SearchItem[]>(() => {
 const prev = computed(() => docsData.prev)
 const next = computed(() => docsData.next)
 const requestedPath = computed(() => docsData.requestedPath)
-const contentTree = computed<ComarkTree | undefined>(() => page.value?.body as ComarkTree | undefined)
+const contentTree = computed<MarkdownDocument | undefined>(() => page.value?.body as MarkdownDocument | undefined)
 const tocLinks = computed<ContentTocLink[]>(() => page.value?.toc ?? [])
 const contentComponents = computed<ContentComponents | undefined>(() => {
 	const config = pageContext.config as { content?: ContentConfig }

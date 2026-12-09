@@ -23,7 +23,7 @@
 ### 1. 安装
 
 ```bash
-npm install vike-vue-content
+npm install vike-vue-content comark@^0.10.0 @comark/vue@^0.10.0
 ```
 
 ### 2. 配置 Vike

@@ -82,5 +82,6 @@ const config = {
 
 - `query/package.json` 的 `comark`
 - `components/package.json` 的 `@comark/vue` 和 `comark`
+- `comark/package.json` 的 `@comark/plugin-shiki`、`shiki` 和 `@shikijs/themes`
 
 组件包应该把大型运行时依赖标记为 external，再通过发布包 dependencies 提供。

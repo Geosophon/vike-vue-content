@@ -7,6 +7,7 @@
     "http-preview": "node -e \"const fs=require('fs'); fs.rmSync('dist/vike-vue-content',{recursive:true,force:true}); fs.cpSync('dist/client','dist/vike-vue-content',{recursive:true});\" && cd dist && npx http-server ./"
   },
   "dependencies": {
+    "@comark/plugin-beautiful-mermaid": "^0.10.0",
     "beautiful-mermaid": "^1.1.3",
     "vike-vue-content": "file:../entry",
     "vue-i18n": "^11.4.5"

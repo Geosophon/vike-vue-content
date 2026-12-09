@@ -120,7 +120,7 @@ Demo (高层，Markdown 驱动)
            │
            └── CodeGroup (底层，多文件 tab 切换)
                 │
-                └── ComarkRenderer (语法高亮渲染)
+                └── MarkdownDocument (语法高亮渲染)
 ```
 
 ## 与 CodePreview 的关系

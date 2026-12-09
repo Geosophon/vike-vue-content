@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import type { ComarkElement, ComarkTree } from 'comark'
+import type { ElementNode, MarkdownDocument } from 'comark'
 
 import { MD_LINK_MARKER_ATTR, rewriteRelativeMarkdownLinks } from '../index'
 
-function tree(...nodes: ComarkTree['nodes']): ComarkTree {
+function tree(...nodes: MarkdownDocument['nodes']): MarkdownDocument {
   return { nodes, frontmatter: {}, meta: {} }
 }
 
-function link(href: string): ComarkElement {
+function link(href: string): ElementNode {
   return ['a', { href }, 'text']
 }
 
-function rewrite(href: string, relPath = 'docs/agent/index.md'): ComarkElement {
+function rewrite(href: string, relPath = 'docs/agent/index.md'): ElementNode {
   const result = rewriteRelativeMarkdownLinks(tree(link(href)), relPath)
-  return result.nodes[0] as ComarkElement
+  return result.nodes[0] as ElementNode
 }
 
 describe('rewriteRelativeMarkdownLinks', () => {
@@ -49,9 +49,9 @@ describe('rewriteRelativeMarkdownLinks', () => {
   })
 
   it('walks nested nodes', () => {
-    const nested: ComarkElement = ['p', {}, ['strong', {}, link('./1.基础设置.md')]]
+    const nested: ElementNode = ['p', {}, ['strong', {}, link('./1.基础设置.md')]]
     const result = rewriteRelativeMarkdownLinks(tree(nested), 'docs/agent/index.md')
-    const a = ((result.nodes[0] as ComarkElement)[2] as ComarkElement)[2] as ComarkElement
+    const a = ((result.nodes[0] as ElementNode)[2] as ElementNode)[2] as ElementNode
     expect(a[1].href).toBe('/docs/agent/基础设置')
   })
 
@@ -77,6 +77,6 @@ describe('rewriteRelativeMarkdownLinks', () => {
   it('does not mutate the original tree', () => {
     const original = tree(link('./1.基础设置.md'))
     rewriteRelativeMarkdownLinks(original, 'docs/agent/index.md')
-    expect((original.nodes[0] as ComarkElement)[1].href).toBe('./1.基础设置.md')
+    expect((original.nodes[0] as ElementNode)[1].href).toBe('./1.基础设置.md')
   })
 })

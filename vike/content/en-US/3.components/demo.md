@@ -120,7 +120,7 @@ Demo (high-level, Markdown-driven)
            │
            └── CodeGroup (low-level, multi-file tabs)
                 │
-                └── ComarkRenderer (syntax-highlighted rendering)
+                └── MarkdownDocument (syntax-highlighted rendering)
 ```
 
 ## Relationship with CodePreview

@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { computed, provide } from 'vue'
-import { ComarkRenderer } from '@comark/vue'
+import { MarkdownDocument } from '@comark/vue'
 import ProseA from '@vike-vue-content/components/prose-a'
 import ProseCode from '@vike-vue-content/components/prose-code'
 import CodeGroup from '@vike-vue-content/components/code-group'
@@ -34,9 +34,9 @@ provide(contentComponentsKey, resolvedComponents)
 
 <template>
   <Suspense @resolve="emit('resolve')">
-    <ComarkRenderer
+    <MarkdownDocument
       v-if="props.tree"
-      :tree="props.tree"
+      :value="props.tree"
       :components="resolvedComponents"
       :data="props.data"
     />

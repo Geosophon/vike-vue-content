@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises'
 import path from 'node:path'
-import type { ComarkTree } from 'comark'
+import type { MarkdownDocument } from 'comark'
 import type {
   ContentDirectoryConfig,
   ContentEntry,
@@ -16,7 +16,7 @@ import {
   extractTitleFromMarkdown,
 } from '../metadata'
 import { rewriteRelativeMarkdownLinks } from '../links'
-import type { createParse } from 'comark'
+import type { createMarkdownParser } from 'comark'
 
 const CONTENT_DIRECTORY_CONFIG_FILE = '.config.yml'
 
@@ -64,10 +64,10 @@ export async function scanContentRoot(rootDir: string): Promise<ContentScanResul
 export async function readContentEntry(
   contentRoot: string,
   filePath: string,
-  parse: ReturnType<typeof createParse>,
+  parse: ReturnType<typeof createMarkdownParser>,
 ): Promise<ContentEntry> {
   const rawbody = await readFile(filePath, 'utf8')
-  const parsed = await parse(rawbody) as ComarkTree
+  const parsed = await parse(rawbody) as MarkdownDocument
   const frontmatter = asRecord(parsed.frontmatter)
   const relPath = toPosix(path.relative(contentRoot, filePath))
   const collection = relPath.split('/').filter(Boolean)[0] ?? 'content'
