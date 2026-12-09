@@ -7,8 +7,9 @@
     "build:types": "vue-tsc"
   },
   "dependencies": {
-    "@shikijs/themes": "^4.2.0",
-    "shiki": "^4.2.0"
+    "@comark/plugin-shiki": "^0.10.0",
+    "@shikijs/themes": "^4.6.1",
+    "shiki": "^4.6.1"
   },
   "type": "module"
 }

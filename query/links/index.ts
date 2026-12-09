@@ -1,4 +1,4 @@
-import type { ComarkElement, ComarkNode, ComarkTree } from 'comark'
+import type { ElementNode, Node, MarkdownDocument } from 'comark'
 
 export const MD_LINK_MARKER_ATTR = 'data-vvc-md-link'
 
@@ -7,7 +7,7 @@ export const MD_LINK_MARKER_ATTR = 'data-vvc-md-link'
  * collection 路由绝对路径（如 `/docs/agent/基础设置#hash`），
  * 并打上 MD_LINK_MARKER_ATTR 标记供 docs 层做 base 重映射。
  */
-export function rewriteRelativeMarkdownLinks(tree: ComarkTree, relPath: string): ComarkTree {
+export function rewriteRelativeMarkdownLinks(tree: MarkdownDocument, relPath: string): MarkdownDocument {
   const baseSegments = toPosix(relPath).split('/').filter(Boolean).slice(0, -1)
 
   return {
@@ -16,12 +16,12 @@ export function rewriteRelativeMarkdownLinks(tree: ComarkTree, relPath: string):
   }
 }
 
-function rewriteNode(node: ComarkNode, baseSegments: string[]): ComarkNode {
+function rewriteNode(node: Node, baseSegments: string[]): Node {
   if (typeof node === 'string' || !Array.isArray(node) || typeof node[0] !== 'string') {
     return node
   }
 
-  const [tag, attributes, ...children] = node as ComarkElement
+  const [tag, attributes, ...children] = node as ElementNode
   const nextChildren = children.map((child) => rewriteNode(child, baseSegments))
 
   if (tag !== 'a' || typeof attributes?.href !== 'string') {

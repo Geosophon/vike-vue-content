@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ComarkElement } from 'comark'
+import type { ElementNode } from 'comark'
 import { MD_LINK_MARKER_ATTR } from '@vike-vue-content/query'
 import type { ContentEntry } from '@vike-vue-content/shared/types'
 
@@ -32,7 +32,7 @@ describe('mapContentEntryPath', () => {
       meta: {},
     }
     const mapped = mapContentEntryPath(makeEntry(body), options)
-    const a = ((mapped.body as { nodes: ComarkElement[] }).nodes[0][2]) as ComarkElement
+    const a = ((mapped.body as { nodes: ElementNode[] }).nodes[0][2]) as ElementNode
 
     expect(mapped.path).toBe('/guide/agent')
     expect(a[1].href).toBe('/guide/agent/基础设置#标题')
@@ -46,7 +46,7 @@ describe('mapContentEntryPath', () => {
       meta: {},
     }
     const mapped = mapContentEntryPath(makeEntry(body), options)
-    const a = (mapped.body as { nodes: ComarkElement[] }).nodes[0]
+    const a = (mapped.body as { nodes: ElementNode[] }).nodes[0]
     expect(a[1].href).toBe('/docs/manual')
   })
 
@@ -58,7 +58,7 @@ describe('mapContentEntryPath', () => {
     }
     const entry = makeEntry(body)
     mapContentEntryPath(entry, options)
-    const a = (entry.body as { nodes: ComarkElement[] }).nodes[0]
+    const a = (entry.body as { nodes: ElementNode[] }).nodes[0]
     expect(a[1].href).toBe('/docs/x')
     expect(MD_LINK_MARKER_ATTR in a[1]).toBe(true)
   })

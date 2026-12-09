@@ -1,4 +1,4 @@
-import type { ComarkElement, ComarkNode } from 'comark'
+import type { ElementNode, Node } from 'comark'
 import { MD_LINK_MARKER_ATTR } from '@vike-vue-content/query'
 import type { ContentEntry, ContentNavigationItem } from '@vike-vue-content/shared/types'
 
@@ -33,19 +33,19 @@ function mapBodyLinks(body: unknown, options: ResolvedDocsPageOptions): unknown 
 		return body
 	}
 
-	const tree = body as { nodes: ComarkNode[] }
+	const tree = body as { nodes: Node[] }
 	return {
 		...tree,
 		nodes: tree.nodes.map((node) => mapNodeLinks(node, options)),
 	}
 }
 
-function mapNodeLinks(node: ComarkNode, options: ResolvedDocsPageOptions): ComarkNode {
+function mapNodeLinks(node: Node, options: ResolvedDocsPageOptions): Node {
 	if (typeof node === 'string' || !Array.isArray(node) || typeof node[0] !== 'string') {
 		return node
 	}
 
-	const [tag, attributes, ...children] = node as ComarkElement
+	const [tag, attributes, ...children] = node as ElementNode
 	const nextChildren = children.map((child) => mapNodeLinks(child, options))
 
 	if (tag !== 'a' || !attributes || !(MD_LINK_MARKER_ATTR in attributes)) {

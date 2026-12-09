@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { type Component, computed, defineAsyncComponent, onMounted, ref } from 'vue'
-import { ComarkRenderer } from '@comark/vue'
+import { MarkdownDocument } from '@comark/vue'
 import type { ContentDemoLoader } from '@vike-vue-content/shared/types'
 import CodeGroup from '@vike-vue-content/components/code-group'
 import CodePreview from '@vike-vue-content/components/code-preview'
@@ -63,8 +63,8 @@ function normalizeSourceKeys(source: string | string[]): string[] {
 		<template #source v-if="parsedSources">
 			<CodeGroup>
 				<template v-for="key in sourceKeys" :key="key">
-					<ComarkRenderer
-						:tree="parsedSources[key]"
+					<MarkdownDocument
+						:value="parsedSources[key]"
 						:components="components"
 						:filename="getFilename(key)"
 					/>

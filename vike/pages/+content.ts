@@ -1,6 +1,7 @@
 import type { ContentConfig } from '@vike-vue-content/shared/types'
 import highlight from "vike-vue-content/comark/highlight";
-import mermaid, { Mermaid } from '@comark/vue/plugins/mermaid'
+import mermaid from '@comark/plugin-beautiful-mermaid'
+import { Mermaid } from '@comark/plugin-beautiful-mermaid/vue'
 import Alert from '../components/Alert.vue'
 import Badge from '../components/Badge.vue'
 

@@ -1,5 +1,5 @@
 import path from 'node:path'
-import { createParse } from 'comark'
+import { createMarkdownParser } from 'comark'
 import type { ComarkPlugin } from 'comark'
 import type {
   ContentDirectoryConfig,
@@ -94,12 +94,12 @@ function getLanguageFromExtension(filename: string): string {
 
 export async function parseDemoSources(
   sources: Record<string, string>,
-): Promise<Record<string, import('comark').ComarkTree>> {
+): Promise<Record<string, import('comark').MarkdownDocument>> {
   const parse = contentPlugins?.length
-    ? createParse({ plugins: [...contentPlugins] as ComarkPlugin[] })
-    : createParse()
+    ? createMarkdownParser({ plugins: [...contentPlugins] as ComarkPlugin[] })
+    : createMarkdownParser()
 
-  const trees: Record<string, import('comark').ComarkTree> = {}
+  const trees: Record<string, import('comark').MarkdownDocument> = {}
   for (const [key, source] of Object.entries(sources)) {
     const lang = getLanguageFromExtension(key)
     const label = key.split('/').pop() || key
@@ -146,8 +146,8 @@ export class ContentIndex {
   static async build(contentRoot: string, plugins?: unknown[]): Promise<ContentIndex> {
     const { markdownFiles, directoryConfigs } = await scanContentRoot(contentRoot)
     const parse = plugins?.length
-      ? createParse({ plugins: [...plugins] as ComarkPlugin[] })
-      : createParse()
+      ? createMarkdownParser({ plugins: [...plugins] as ComarkPlugin[] })
+      : createMarkdownParser()
     const entries = await Promise.all(
       markdownFiles.map((fp) => readContentEntry(contentRoot, fp, parse)),
     )

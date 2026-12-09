@@ -23,7 +23,7 @@ English | [中文](https://github.com/Geosophon/vike-vue-content/blob/master/REA
 ### 1. Install
 
 ```bash
-npm install vike-vue-content
+npm install vike-vue-content comark@^0.10.0 @comark/vue@^0.10.0
 ```
 
 ### 2. Configure Vike

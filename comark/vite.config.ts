@@ -37,6 +37,8 @@ export default defineConfig(async () => {
           /^comark(\/.*)?$/,
           '@comark/vue',
           /^@comark\/vue(\/.*)?$/,
+          '@comark/plugin-shiki',
+          /^@comark\/plugin-shiki(\/.*)?$/,
           'shiki',
           /^shiki(\/.*)?$/,
           '@shikijs/themes',

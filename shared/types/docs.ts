@@ -1,4 +1,4 @@
-import type { ComarkTree } from 'comark'
+import type { MarkdownDocument } from 'comark'
 import type { ContentEntry, ContentNavigationItem } from './content'
 
 export type DocsPageOptions = {
@@ -50,5 +50,5 @@ export type DocsPageData = {
 	prev: ContentNavigationItem | null
 	next: ContentNavigationItem | null
 	requestedPath: string
-	parsedSources?: Record<string, ComarkTree>
+	parsedSources?: Record<string, MarkdownDocument>
 }

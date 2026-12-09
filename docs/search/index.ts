@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
-import type { ComarkElement, ComarkNode, ComarkTree } from 'comark'
+import type { ElementNode, Node, MarkdownDocument } from 'comark'
 
 import { getContentIndex } from '@vike-vue-content/query'
 import { resolveDocsPageOptions } from '../config/options'
@@ -27,16 +27,16 @@ function headingLevel(tag: string): number {
 	return Number(tag.match(HEADING_RE)?.[1] ?? 0)
 }
 
-function extractText(node: ComarkNode, ignoredTags: string[] = []): string {
+function extractText(node: Node, ignoredTags: string[] = []): string {
 	if (typeof node === 'string') return node
 	if (node[0] === null) return '' // comment
-	const [tag, , ...children] = node as ComarkElement
+	const [tag, , ...children] = node as ElementNode
 	if (ignoredTags.includes(tag)) return ''
 	return children.map(c => extractText(c, ignoredTags)).join('')
 }
 
 export function splitMarkdownSections(
-	body: ComarkTree | undefined,
+	body: MarkdownDocument | undefined,
 	pagePath: string,
 	pageTitle?: string,
 	pageDescription?: string,
@@ -60,11 +60,11 @@ export function splitMarkdownSections(
 
 	for (const node of body.nodes) {
 		if (typeof node !== 'string' && node[0] !== null) {
-			const tag = (node as ComarkElement)[0]
+			const tag = (node as ElementNode)[0]
 			const level = headingLevel(tag)
 
 			if (level > 0) {
-				const title = extractText(node as ComarkNode).trim()
+				const title = extractText(node as Node).trim()
 
 				// H1 represents the page itself. The page section (sections[0],
 				// level 1) already stands for the whole page, so absorb the H1
@@ -92,7 +92,7 @@ export function splitMarkdownSections(
 				const prefixTitles = [...titles]
 				sections.push({
 					title,
-					path: `${pagePath}#${(node as ComarkElement)[1]?.id || ''}`,
+					path: `${pagePath}#${(node as ElementNode)[1]?.id || ''}`,
 					titles: [...titles],
 					content: '',
 					level,
@@ -111,7 +111,7 @@ export function splitMarkdownSections(
 			}
 		}
 
-		const content = extractText(node as ComarkNode, ['style', 'script']).trim()
+		const content = extractText(node as Node, ['style', 'script']).trim()
 		if (sectionIndex === 0 && sections[0]?.content === content) continue
 		if (content) {
 			sections[sectionIndex]!.content = `${sections[sectionIndex]!.content} ${content}`.trim()
@@ -199,7 +199,7 @@ export async function buildSearchIndex(rootDir = process.cwd()): Promise<SearchS
 		for (const entry of entries) {
 			const urlPath = fromCollectionPath(entry.path, options)
 			const sections = splitMarkdownSections(
-				entry.body as ComarkTree | undefined,
+				entry.body as MarkdownDocument | undefined,
 				urlPath,
 				entry.title,
 				entry.description,
@@ -239,7 +239,7 @@ async function buildAllSearchIndexes(): Promise<Record<string, SearchSection[]>>
 		const sections: SearchSection[] = []
 		for (const entry of entries) {
 			const urlPath = fromCollectionPath(entry.path, options)
-			sections.push(...splitMarkdownSections(entry.body as ComarkTree | undefined, urlPath, entry.title, entry.description))
+			sections.push(...splitMarkdownSections(entry.body as MarkdownDocument | undefined, urlPath, entry.title, entry.description))
 		}
 		result[options.base] = sections
 	}

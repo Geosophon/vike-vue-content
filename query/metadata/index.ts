@@ -1,4 +1,4 @@
-import type { ComarkElement, ComarkNode, ComarkTree } from 'comark'
+import type { ElementNode, Node, MarkdownDocument } from 'comark'
 import type { ContentTocLink } from '@vike-vue-content/shared/types'
 import GithubSlugger from 'github-slugger'
 
@@ -68,10 +68,10 @@ export function buildToc(headings: HeadingMeta[]): ContentTocLink[] {
 }
 
 export function attachContentMetadata(
-  tree: ComarkTree,
+  tree: MarkdownDocument,
   toc: ContentTocLink[],
   headings: HeadingMeta[],
-): ComarkTree & { toc: ContentTocLink[] } {
+): MarkdownDocument & { toc: ContentTocLink[] } {
   const headingQueue = headings.map((heading) => ({ ...heading }))
 
   return {
@@ -81,7 +81,7 @@ export function attachContentMetadata(
   }
 }
 
-function attachHeadingIds(node: ComarkNode, headings: HeadingMeta[]): ComarkNode {
+function attachHeadingIds(node: Node, headings: HeadingMeta[]): Node {
   if (typeof node === 'string') {
     return node
   }
@@ -90,7 +90,7 @@ function attachHeadingIds(node: ComarkNode, headings: HeadingMeta[]): ComarkNode
     return node
   }
 
-  const [tag, attributes, ...children] = node as ComarkElement
+  const [tag, attributes, ...children] = node as ElementNode
   const nextChildren = children.map((child) => attachHeadingIds(child, headings))
   const depth = getHeadingDepth(tag)
 
@@ -183,11 +183,11 @@ function getHeadingDepth(tag: string): number | null {
   return match ? Number(match[1]) : null
 }
 
-function extractTextFromNodes(nodes: ComarkNode[]): string {
+function extractTextFromNodes(nodes: Node[]): string {
   return nodes.map((node) => extractTextFromNode(node)).join('').trim()
 }
 
-function extractTextFromNode(node: ComarkNode): string {
+function extractTextFromNode(node: Node): string {
   if (typeof node === 'string') {
     return node
   }
@@ -200,6 +200,6 @@ function extractTextFromNode(node: ComarkNode): string {
     return typeof node[2] === 'string' ? node[2] : ''
   }
 
-  const [, , ...children] = node as ComarkElement
+  const [, , ...children] = node as ElementNode
   return children.map((child) => extractTextFromNode(child)).join('')
 }

@@ -6,7 +6,7 @@
 
 - `vike-vue-content/config`：纯 Vike extension default export。
 - `vike-vue-content/query`：内容扫描、frontmatter、Comark AST 和查询 API。
-- `vike-vue-content/components/content-renderer`：Vue 内容渲染组件，包装 `@comark/vue` 的 `ComarkRenderer`。
+- `vike-vue-content/components/content-renderer`：Vue 内容渲染组件，包装 `@comark/vue` 的 `MarkdownDocument`。
 
 ## Query 包
 
@@ -16,13 +16,13 @@
 - `all()`：返回集合内匹配的全部内容。
 - `first()`：返回第一个匹配内容或 `null`。
 
-`ContentEntry.body` 是可序列化的 `ComarkTree`，不是原始 Markdown 字符串。原始文件内容保留在 `rawbody`，frontmatter 保留在 `frontmatter`。
+`ContentEntry.body` 是可序列化的 `MarkdownDocument`，不是原始 Markdown 字符串。原始文件内容保留在 `rawbody`，frontmatter 保留在 `frontmatter`。
 
 ## Comark 渲染
 
-Markdown/frontmatter/AST 解析使用 `comark.createParse()`。Vue 渲染使用 `@comark/vue` 的 `ComarkRenderer`。
+Markdown/frontmatter/AST 解析使用 `comark.createMarkdownParser()`（或 `parseMarkdown()`）。Vue 渲染使用 `@comark/vue` 的 `MarkdownDocument`。
 
-`ComarkRenderer` 是 async setup 组件，必须有 `<Suspense>` 边界。组件库的 `ContentRenderer` 已经在内部包了一层 `<Suspense>`，消费者正常使用：
+`MarkdownDocument` 是 async setup 组件，必须有 `<Suspense>` 边界。组件库的 `ContentRenderer` 已经在内部包了一层 `<Suspense>`，消费者正常使用：
 
 ```vue
 <template>
