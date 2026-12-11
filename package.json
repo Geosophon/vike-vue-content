@@ -36,8 +36,8 @@
     "npm-run-all2": "^9.0.2",
     "typescript": "^6.0.3",
     "unbuild": "^3.6.1",
-    "vike": "^0.4.271",
-    "vike-vue": "^0.9.17",
+    "vike": "^0.5.1",
+    "vike-vue": "^0.9.18",
     "vite": "^8.4.1",
     "vitest": "^4.1.9",
     "vue-tsc": "^3.3.5"

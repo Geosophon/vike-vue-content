@@ -26,3 +26,4 @@
 26. [Demo 组件切换到 preview/source 数组 API](26.demo-preview-source-array.md)
 27. [拆分 CodePreview 基础组件与 Demo 高层封装](27.code-preview-and-demo-split.md)
 28. [迁移 comark 0.4 → 0.10](28.comark-0-10-migration.md)
+29. [上游升级到 vike 0.5.1 / vike-vue 0.9.18](29.vike-0-5-upgrade.md)

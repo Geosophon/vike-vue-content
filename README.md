@@ -18,6 +18,11 @@ English | [中文](https://github.com/Geosophon/vike-vue-content/blob/master/REA
 - **Full-text search** — Search index built at build time, queried client-side.
 - **SSG / SSR** — Powered by Vike. The built-in `onBeforePrerenderStart` hook enumerates every content path. Compatible with Vite `base` configuration for full static export.
 
+## Requirements
+
+- Vike `>= 0.5.0` (pulled in through `vike-vue@^0.9.18`)
+- Vite `>= 7.1` (Vike 0.5's own floor)
+
 ## Quick Start
 
 ### 1. Install
