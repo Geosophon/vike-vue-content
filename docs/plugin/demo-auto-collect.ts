@@ -15,6 +15,8 @@ interface DemoEntry {
 export function demoAutoCollectPlugin(): Plugin {
   let config: ResolvedConfig
   let collected = false
+  let collecting: Promise<void> | null = null
+  let warned = false
   const demosByDir: Record<string, { name: string; path: string }[]> = {}
   const sourcesByDir: Record<string, { name: string; path: string }[]> = {}
 
@@ -23,9 +25,16 @@ export function demoAutoCollectPlugin(): Plugin {
     configResolved(config_) {
       config = config_
     },
+    /**
+     * 注意：这里**不**把 `vike-vue-content/components/docs-page` 加进
+     * `optimizeDeps.exclude`。实测（0.8.0 + 打包安装）排除后虽然能绕开预构建，
+     * 但会让本包的 .vue 组件走源码编译，触发 `provide() can only be used inside setup()`
+     * 一类新的问题，代价大于收益。issue #32 的根治方向见 devlog。
+     */
     resolveId(id) {
-      if (id === 'virtual:vvc-demos') return VIRTUAL_DEMOS
-      if (id === 'virtual:vvc-demo-sources') return VIRTUAL_SOURCES
+      // 同时接受已带 `\0` 前缀的 id，避免优化/扫描路径重复请求时落到空实现
+      if (id === 'virtual:vvc-demos' || id === VIRTUAL_DEMOS) return VIRTUAL_DEMOS
+      if (id === 'virtual:vvc-demo-sources' || id === VIRTUAL_SOURCES) return VIRTUAL_SOURCES
     },
     async load(id) {
       if (id === VIRTUAL_DEMOS) {
@@ -39,10 +48,25 @@ export function demoAutoCollectPlugin(): Plugin {
     },
   }
 
-  async function collect() {
-    if (collected) return
-    collected = true
+  /**
+   * 只在扫描**成功后**才置位 `collected`。
+   * 旧实现先置位再扫描：只要第一次 load 时 `getVikeConfig()` 还没就绪（依赖预构建
+   * 扫描阶段就可能如此）或 glob 抛错，空注册表就会被永久缓存，后续所有请求都拿到
+   * `{}`，而且一句日志都没有（issue #32 的“静默空白”）。
+   */
+  function collect(): Promise<void> {
+    if (collected) return Promise.resolve()
+    collecting ??= doCollect()
+      .then(() => {
+        collected = true
+      })
+      .finally(() => {
+        collecting = null
+      })
+    return collecting
+  }
 
+  async function doCollect() {
     const root = config.root
     const vikeConfig = getVikeConfig()
 
@@ -73,6 +97,20 @@ export function demoAutoCollectPlugin(): Plugin {
         path: file.split(path.sep).join('/'),
       }))
     }
+
+    if (demosDirSet.size === 0) {
+      warn(
+        '没有从页面配置里读到任何 docs.demosDir，:::demo 会全部渲染为空。'
+        + '请确认 defineDocsPageConfig({ demosDir }) 写在页面 +config 里。',
+      )
+    }
+  }
+
+  /** 只在 dev 下告警，且只告一次，避免刷屏 */
+  function warn(message: string) {
+    if (warned) return
+    warned = true
+    config?.logger?.warn(`[vike-vue-content] ${message}`)
   }
 
   function generateDemoModule(): string {

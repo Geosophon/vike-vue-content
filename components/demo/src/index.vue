@@ -20,15 +20,44 @@ onMounted(() => {
 })
 
 const asyncComponents = new Map<string, Component>()
+const warnedKeys = new Set<string>()
+
+function warnOnce(message: string) {
+	if (warnedKeys.has(message)) return
+	warnedKeys.add(message)
+	console.warn(`[vike-vue-content] ${message}`)
+}
 
 const demoComponent = computed(() => {
-	const raw = demos.value[previewKey.value]
-	if (!raw) return undefined
+	const key = previewKey.value
+	const raw = demos.value[key]
+	if (!raw) {
+		const available = Object.keys(demos.value)
+		warnOnce(
+			`:::demo 找不到示例 “${key}”，预览区将保持空白。`
+			+ (available.length
+				? ` 当前注册表里有：${available.slice(0, 10).join('、')}${available.length > 10 ? ' …' : ''}。`
+				: ' 当前注册表是空的，检查 docs.demosDir 配置与 demosDir 目录是否存在。'),
+		)
+		return undefined
+	}
 	if (typeof raw === 'function' && !('render' in raw) && !('setup' in raw)) {
-		let component = asyncComponents.get(previewKey.value)
+		let component = asyncComponents.get(key)
 		if (!component) {
-			component = defineAsyncComponent(raw as ContentDemoLoader)
-			asyncComponents.set(previewKey.value, component)
+			component = defineAsyncComponent({
+				loader: raw as ContentDemoLoader,
+				// 依赖预构建 / 依赖重新打包期间，动态 import 可能瞬时失败；
+				// Vue 默认会把失败静默掉，这里重试并把错误打出来。
+				onError(error, retry, fail, attempts) {
+					if (attempts < 3) {
+						retry()
+						return
+					}
+					warnOnce(`:::demo 示例 “${key}” 加载失败：${String(error)}`)
+					fail()
+				},
+			})
+			asyncComponents.set(key, component)
 		}
 		return component
 	}
